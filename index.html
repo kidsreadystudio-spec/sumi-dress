@@ -382,7 +382,16 @@ function zyHTML(t){const z=ZY[t];if(!z)return null;let o="",cur="";const out=[];
    cell=`<span class="zc"><span class="h">${ch}</span><span class="b">${dot?`<span>˙</span>`:""}${[...syms].map(x=>`<span>${x}</span>`).join("")}${tn?`<span class="t${tn==="ˇ"?" t3":""}">${tn}</span>`:""}</span></span>`}
   cur+=cell;if("，。！？、～".includes(ch)){out.push(cur);cur=""}});
  if(cur)out.push(cur);return out.map(p=>`<span class="ph">${p}</span>`).join("")}
-function say(t){const box=$("#say");box.dataset.t=t;
+const VOX={"第一題，小兔子要去派對囉！看清楚，小兔子穿了什麼？": [0, 40701], "第二題，小兔子要去派對囉！看清楚，小兔子穿了什麼？": [40701, 40269], "第三題，小兔子要去派對囉！看清楚，小兔子穿了什麼？": [80970, 40125], "答對了！小兔子穿好了，可以去派對囉！": [121095, 26013], "蘇米來幫忙！小兔子剛剛穿了什麼呢？把衣服拖到小兔子身上。": [147108, 36525], "第一題，小熊要去派對囉！看清楚，小熊穿了什麼？": [183633, 37821], "第二題，小熊要去派對囉！看清楚，小熊穿了什麼？": [221454, 33357], "第三題，小熊要去派對囉！看清楚，小熊穿了什麼？": [254811, 32061], "答對了！小熊穿好了，可以去派對囉！": [286872, 20253], "蘇米來幫忙！小熊剛剛穿了什麼呢？把衣服拖到小熊身上。": [307125, 36237], "第一題，小豬要去派對囉！看清楚，小豬穿了什麼？": [343362, 34221], "第二題，小豬要去派對囉！看清楚，小豬穿了什麼？": [377583, 34221], "第三題，小豬要去派對囉！看清楚，小豬穿了什麼？": [411804, 33789], "答對了！小豬穿好了，可以去派對囉！": [445593, 20829], "蘇米來幫忙！小豬剛剛穿了什麼呢？把衣服拖到小豬身上。": [466422, 36669], "第一題，小貓要去派對囉！看清楚，小貓穿了什麼？": [503091, 33357], "第二題，小貓要去派對囉！看清楚，小貓穿了什麼？": [536448, 33501], "第三題，小貓要去派對囉！看清楚，小貓穿了什麼？": [569949, 33645], "答對了！小貓穿好了，可以去派對囉！": [603594, 19677], "蘇米來幫忙！小貓剛剛穿了什麼呢？把衣服拖到小貓身上。": [623271, 31629], "第一題，小象要去派對囉！看清楚，小象穿了什麼？": [654900, 30333], "第二題，小象要去派對囉！看清楚，小象穿了什麼？": [685233, 34077], "第三題，小象要去派對囉！看清楚，小象穿了什麼？": [719310, 32061], "答對了！小象穿好了，可以去派對囉！": [751371, 22125], "蘇米來幫忙！小象剛剛穿了什麼呢？把衣服拖到小象身上。": [773496, 39117], "有一件不太對喔，再想一想！": [812613, 15933], "有兩件不太對喔，再想一想！": [828546, 16653], "有三件不太對喔，再想一想！": [845199, 18525], "有四件不太對喔，再想一想！": [863724, 18669], "有五件不太對喔，再想一想！": [882393, 21261], "有六件不太對喔，再想一想！": [903654, 19965], "再看一次，看清楚喔！": [923619, 13485], "呼～一陣風吹來，衣服都飛走了！": [937104, 22125]};
+let VBUF=null;const VURL={};const VPROM=fetch("voice.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{VBUF=b}).catch(()=>{});
+const voxEl=new Audio();voxEl.preload="auto";let vTok=0;
+function stopVoice(){vTok++;try{voxEl.pause()}catch(e){}}
+function unlockV(){try{voxEl.muted=true;voxEl.src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";const p=voxEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+["pointerdown","touchstart"].forEach(ev=>document.addEventListener(ev,function u(){unlockV();document.removeEventListener(ev,u)},{once:true}));
+function playVox(t){stopVoice();const tok=vTok,o=VOX[t];if(!o)return;
+ const go=()=>{if(tok!==vTok||!VBUF)return;try{if(!VURL[t])VURL[t]=URL.createObjectURL(new Blob([new Uint8Array(VBUF,o[0],o[1])],{type:"audio/mpeg"}));voxEl.muted=false;voxEl.src=VURL[t];voxEl.currentTime=0;const p=voxEl.play();if(p&&p.catch)p.catch(er=>{if(er&&er.name==="AbortError")return;setTimeout(()=>{if(tok===vTok)voxEl.play().catch(()=>{})},300)})}catch(e){}};
+ if(VBUF)go();else VPROM.then(go)}
+function say(t,quiet){const box=$("#say");box.dataset.t=t;if(!quiet)playVox(t);
  const phs=t.match(/[^，。！？、～]+[，。！？、～]*/g)||[t];
  const zh=zyHTML(t);box.innerHTML=`<div>${zh||phs.map(p=>`<span class="ph">${p}</span>`).join("")}</div>`;
  const inner=box.firstChild;let fs=64;
@@ -398,7 +407,7 @@ const sfxBad=()=>beep(220,.25,"square",.06);
 const sfxWind=()=>{[500,420,350,300].forEach((f,i)=>setTimeout(()=>beep(f,.2,"sawtooth",.03),i*90))};
 
 /* ---------- 畫面切換 ---------- */
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+function show(id){stopVoice();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
  $("#back").style.visibility=(id==="s-title")?"hidden":"visible";}
 let timers=[];const later=(fn,ms)=>timers.push(setTimeout(fn,ms));const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
 
@@ -501,7 +510,7 @@ $("#back").onclick=()=>{clearT();drag=null;$("#ghost").style.display="none";
  else{buildLevels();$("#hTitle").textContent="選關卡";show("s-levels")}};
 $("#againBtn").onclick=()=>startLevel(L);
 $("#nextBtn").onclick=()=>startLevel(L+1);
-window.addEventListener("resize",()=>{if($("#s-game").classList.contains("on")){const t=$("#say").dataset.t;if(t)say(t)}});
+window.addEventListener("resize",()=>{if($("#s-game").classList.contains("on")){const t=$("#say").dataset.t;if(t)say(t,true)}});
 // 標題畫面示範
 
 
